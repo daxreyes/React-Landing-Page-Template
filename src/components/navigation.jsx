@@ -1,70 +1,78 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 
-export const Navigation = (props) => {
-  return (
-    <nav id="menu" className="navbar navbar-default navbar-fixed-top">
-      <div className="container">
-        <div className="navbar-header">
-          <button
-            type="button"
-            className="navbar-toggle collapsed"
-            data-toggle="collapse"
-            data-target="#bs-example-navbar-collapse-1"
-          >
-            {" "}
-            <span className="sr-only">Toggle navigation</span>{" "}
-            <span className="icon-bar"></span>{" "}
-            <span className="icon-bar"></span>{" "}
-            <span className="icon-bar"></span>{" "}
-          </button>
-          <a className="navbar-brand page-scroll" href="#page-top">
-            React Landing Page
-          </a>{" "}
-        </div>
+export const Navigation = () => {
+    const [activeSection, setActiveSection] = useState("page-top");
 
-        <div
-          className="collapse navbar-collapse"
-          id="bs-example-navbar-collapse-1"
+    useEffect(() => {
+        const sections = [
+            "features",
+            "about",
+            "services",
+            "portfolio",
+            "testimonials",
+            "team",
+            "contact",
+        ];
+        const observerOptions = { rootMargin: "-20% 0px -70% 0px" };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) setActiveSection(entry.target.id);
+            });
+        }, observerOptions);
+
+        sections.forEach((id) => {
+            const element = document.getElementById(id);
+            if (element) observer.observe(element);
+        });
+
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <nav
+            id="menu"
+            className="navbar navbar-expand-lg navbar-light fixed-top"
         >
-          <ul className="nav navbar-nav navbar-right">
-            <li>
-              <a href="#features" className="page-scroll">
-                Features
-              </a>
-            </li>
-            <li>
-              <a href="#about" className="page-scroll">
-                About
-              </a>
-            </li>
-            <li>
-              <a href="#services" className="page-scroll">
-                Services
-              </a>
-            </li>
-            <li>
-              <a href="#portfolio" className="page-scroll">
-                Gallery
-              </a>
-            </li>
-            <li>
-              <a href="#testimonials" className="page-scroll">
-                Testimonials
-              </a>
-            </li>
-            <li>
-              <a href="#team" className="page-scroll">
-                Team
-              </a>
-            </li>
-            <li>
-              <a href="#contact" className="page-scroll">
-                Contact
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
-  );
+            <div className="container">
+                <a className="navbar-brand page-scroll" href="#page-top">
+                    React Landing Page
+                </a>
+                <button
+                    className="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarsMain"
+                    aria-controls="navbarsMain"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <span className="navbar-toggler-icon"></span>
+                </button>
+
+                <div className="collapse navbar-collapse" id="navbarsMain">
+                    <ul className="navbar-nav ms-auto">
+                        {[
+                            { id: "features", label: "Features" },
+                            { id: "about", label: "About" },
+                            { id: "services", label: "Services" },
+                            { id: "portfolio", label: "Gallery" },
+                            { id: "testimonials", label: "Testimonials" },
+                            { id: "team", label: "Team" },
+                            { id: "contact", label: "Contact" },
+                        ].map((link) => (
+                            <li className="nav-item" key={link.id}>
+                                <a
+                                    href={`#${link.id}`}
+                                    className={`nav-link page-scroll ${activeSection === link.id ? "active" : ""}`}
+                                >
+                                    {link.label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    );
 };
